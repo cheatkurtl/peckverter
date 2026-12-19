@@ -10,7 +10,8 @@ from . import formats as F
 from .engines import office_available
 
 ROOT = r"Software\Classes\SystemFileAssociations"
-VERB = "Konverto.ConvertTo"
+VERB = "Peckverter.ConvertTo"
+LEGACY_VERBS = ("Konverto.ConvertTo",)   # früherer Programmname – wird beim Ein-/Austragen mit entfernt
 SEPARATOR_BEFORE = 0x20
 
 
@@ -25,7 +26,7 @@ def exe_command() -> str:
 def icon_path() -> str:
     if getattr(sys, "frozen", False):
         return sys.executable
-    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "konverto.ico")
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "peckverter.ico")
 
 
 def _delete_tree(root, path):
@@ -75,7 +76,7 @@ def register() -> int:
                     _set(k, "", f'{cmd} --to {t} "%1"')
         sub = f"{base}\\shell\\999_open"
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, sub) as k:
-            _set(k, "MUIVerb", "Mehr Optionen … (Konverto öffnen)")
+            _set(k, "MUIVerb", "Mehr Optionen … (Peckverter öffnen)")
             _set(k, "CommandFlags", SEPARATOR_BEFORE, winreg.REG_DWORD)
             _set(k, "Icon", ico)
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, sub + "\\command") as k:
@@ -99,7 +100,8 @@ def unregister(notify=True):
     except FileNotFoundError:
         exts = []
     for e in exts:
-        _delete_tree(winreg.HKEY_CURRENT_USER, f"{ROOT}\\{e}\\shell\\{VERB}")
+        for verb in (VERB,) + LEGACY_VERBS:
+            _delete_tree(winreg.HKEY_CURRENT_USER, f"{ROOT}\\{e}\\shell\\{verb}")
     if notify:
         _notify()
 

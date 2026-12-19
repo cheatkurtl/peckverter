@@ -91,7 +91,7 @@ def try_become_server(on_request) -> socket.socket | None:
                         break
                     data += chunk
                 req = json.loads(data.decode("utf-8"))
-                if req.get("app") == "konverto":
+                if req.get("app") == "peckverter":
                     on_request(req)
             except Exception:
                 pass
@@ -103,7 +103,7 @@ def try_become_server(on_request) -> socket.socket | None:
 
 
 def send_to_server(req: dict) -> bool:
-    req = dict(req, app="konverto")
+    req = dict(req, app="peckverter")
     for _ in range(25):
         try:
             with socket.create_connection(("127.0.0.1", PORT), timeout=1) as c:

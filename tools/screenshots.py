@@ -20,8 +20,8 @@ except Exception:
     pass
 ctk.set_appearance_mode(mode)
 
-from konverto.ui import MainWindow  # noqa: E402
-from konverto.jobs import Job  # noqa: E402
+from peckverter.ui import MainWindow  # noqa: E402
+from peckverter.jobs import Job  # noqa: E402
 
 ctk.set_appearance_mode(mode)
 

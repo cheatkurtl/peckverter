@@ -284,7 +284,7 @@ class BaseWindow(ctk.CTk):
         else:
             self.dnd_ok = False
         try:
-            self.iconbitmap(resource("assets", "konverto.ico"))
+            self.iconbitmap(resource("assets", "peckverter.ico"))
         except Exception:
             pass
         _families()
@@ -623,7 +623,7 @@ class MainWindow(BaseWindow):
 
     # ---------------- Seite: Formate
     def _build_formats(self):
-        page, body = self._page("Formate", "Diese Dateitypen kann Konverto lesen und erzeugen.")
+        page, body = self._page("Formate", "Diese Dateitypen kann Peckverter lesen und erzeugen.")
         office = engines.office_available()
         groups = [
             ("image", "Bilder", F.IMAGE_IN, F.IMAGE_OUT + ["pdf"]),

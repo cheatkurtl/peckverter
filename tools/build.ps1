@@ -1,4 +1,4 @@
-﻿# Konverto bauen: PyInstaller (onedir) -> Engines dazulegen -> Inno-Setup-Installer
+﻿# Peckverter bauen: PyInstaller (onedir) -> Engines dazulegen -> Inno-Setup-Installer
 # Aufruf:  powershell -ExecutionPolicy Bypass -File tools\build.ps1
 $ErrorActionPreference = 'Stop'
 $src   = Split-Path $PSScriptRoot -Parent
@@ -9,16 +9,16 @@ $iscc  = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFil
 
 Push-Location $src
 python tools\make_icon.py
-python -m PyInstaller --noconfirm --clean --windowed --onedir --name Konverto `
-  --icon "$src\assets\konverto.ico" --add-data "$src\assets;assets" `
+python -m PyInstaller --noconfirm --clean --windowed --onedir --name Peckverter `
+  --icon "$src\assets\peckverter.ico" --add-data "$src\assets;assets" `
   --collect-all customtkinter --collect-all tkinterdnd2 --collect-all pillow_heif `
   --distpath "$build\dist" --workpath "$build\work" --specpath "$build" main.py
 Pop-Location
 
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-Copy-Item "$build\dist\Konverto" $stage -Recurse
+Copy-Item "$build\dist\Peckverter" $stage -Recurse
 robocopy (Join-Path $src 'engines') (Join-Path $stage 'engines') /E /NFL /NDL /NJH /NJS /NP | Out-Null
 
 if ($iscc) {
-  & $iscc /Q "/DStage=$stage" "/DAssets=$src\assets" "/O$root" (Join-Path $src 'installer\Konverto.iss')
+  & $iscc /Q "/DStage=$stage" "/DAssets=$src\assets" "/O$root" (Join-Path $src 'installer\Peckverter.iss')
 } else { Write-Warning 'Inno Setup 6 nicht gefunden – nur der Programmordner wurde gebaut.' }

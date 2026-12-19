@@ -29,8 +29,8 @@ class ConvertError(Exception):
 
 # ---------------------------------------------------------------- Pfade
 def app_dir() -> str:
-    if os.environ.get("KONVERTO_HOME"):
-        return os.environ["KONVERTO_HOME"]
+    if os.environ.get("PECKVERTER_HOME"):
+        return os.environ["PECKVERTER_HOME"]
     if getattr(sys, "frozen", False):
         return os.path.dirname(sys.executable)
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -447,7 +447,7 @@ def convert_pandoc(src: str, target: str, prog: Progress) -> list[str]:
         raise ConvertError("Pandoc fehlt im Programmordner.")
     dst = output_path(src, target)
     ext = F.ext_of(src)
-    with tempfile.TemporaryDirectory(prefix="konverto_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="peckverter_") as tmp:
         if ext == "txt":
             src_in = os.path.join(tmp, "in.html")
             _txt_to_html(src, src_in)
@@ -552,7 +552,7 @@ def convert_pdf(src: str, target: str, prog: Progress) -> list[str]:
     if target == "html":
         open(dst, "w", encoding="utf-8").write(full)
         return [dst]
-    with tempfile.TemporaryDirectory(prefix="konverto_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="peckverter_") as tmp:
         h = os.path.join(tmp, "in.html")
         open(h, "w", encoding="utf-8").write(full)
         prog(0.8, "Wird umgewandelt …")
@@ -580,9 +580,9 @@ def convert_office(src: str, target: str, prog: Progress, dst_override: str | No
         raise ConvertError("LibreOffice-Engine fehlt.")
     want_png = target == "png"
     lo_target = "pdf" if want_png else target
-    profile = os.path.join(tempfile.gettempdir(), "KonvertoLOProfile")
+    profile = os.path.join(tempfile.gettempdir(), "PeckverterLOProfile")
     prof_url = "file:///" + profile.replace("\\", "/")
-    with tempfile.TemporaryDirectory(prefix="konverto_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="peckverter_") as tmp:
         prog(None, "Office-Engine startet …")
         with _lo_lock:
             run([exe, f"-env:UserInstallation={prof_url}", "--headless", "--norestore", "--nolockcheck",
@@ -752,7 +752,7 @@ def write_sheets(sheets: dict[str, list[list]], src: str, target: str, prog: Pro
             parts.append(_md_table(rows) + "\n")
         open(dst, "w", encoding="utf-8").write("\n".join(parts))
     elif target == "pdf":
-        with tempfile.TemporaryDirectory(prefix="konverto_") as tmp:
+        with tempfile.TemporaryDirectory(prefix="peckverter_") as tmp:
             h = os.path.join(tmp, "t.html")
             open(h, "w", encoding="utf-8").write(_sheets_html(sheets, F.stem_of(src)))
             html_to_pdf(h, dst, tmp)
@@ -967,7 +967,7 @@ def _extract(src: str, dest: str, prog: Progress):
 
 def convert_archive(src: str, target: str, prog: Progress) -> list[str]:
     dst = output_path(src, target)
-    with tempfile.TemporaryDirectory(prefix="konverto_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="peckverter_") as tmp:
         prog(0.1, "Archiv wird entpackt …")
         _extract(src, tmp, prog)
         prog(0.5, "Neues Archiv wird erstellt …")

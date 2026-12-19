@@ -12,8 +12,8 @@ import traceback
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from konverto import engines, formats as F  # noqa: E402
-from konverto.config import CONFIG  # noqa: E402
+from peckverter import engines, formats as F  # noqa: E402
+from peckverter.config import CONFIG  # noqa: E402
 
 work = os.path.abspath(sys.argv[1])
 quick = "--quick" in sys.argv
@@ -37,7 +37,7 @@ def make_samples():
     img = Image.new("RGBA", (320, 200), (30, 60, 120, 255))
     d = ImageDraw.Draw(img)
     d.ellipse([40, 30, 180, 170], fill=(250, 200, 40, 200))
-    d.text((200, 90), "Konverto", fill="white")
+    d.text((200, 90), "Peckverter", fill="white")
     for e in ("png", "jpg", "webp", "bmp", "gif", "tiff", "ico", "heic", "avif", "tga", "psd_skip"):
         if e == "psd_skip":
             continue

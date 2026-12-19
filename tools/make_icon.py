@@ -1,4 +1,4 @@
-"""Erzeugt assets/logo.png, assets/konverto.ico und Installer-Grafiken.
+"""Erzeugt assets/logo.png, assets/peckverter.ico und Installer-Grafiken.
 
 Flacher Windows-Stil (passend zu Freiraum): abgerundetes Quadrat, zweifarbig geteilt, weiße Pfeile.
 """
@@ -47,7 +47,7 @@ def logo(size=S):
 big = logo()
 big.resize((256, 256), Image.LANCZOS).save(os.path.join(OUT, "logo.png"))
 big.resize((256, 256), Image.LANCZOS).save(
-    os.path.join(OUT, "konverto.ico"), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    os.path.join(OUT, "peckverter.ico"), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 
 # Installer-Grafiken (Inno Setup WizardImage 164x314 / SmallImage 55x55, jeweils 2x) – hell und schlicht
 for scale, suffix in ((1, ""), (2, "@2x")):

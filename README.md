@@ -1,12 +1,12 @@
-# Konverto
+# Peckverter
 
 **Offline-Datei-Konverter für Windows** – Bilder, Videos, Musik, Dokumente, PDFs, Office-Dateien, Tabellen, Daten, Archive, Schriften und Untertitel. Alles läuft lokal auf deinem PC: keine Cloud, kein Upload, keine Telemetrie.
 
-![Konverto](docs/konvertieren-hell.png)
+![Peckverter](docs/konvertieren-hell.png)
 
 ## Download
 
-➡️ **[Neueste Version herunterladen](../../releases/latest)** – `Konverto-Setup-x.y.z.exe` ausführen.
+➡️ **[Neueste Version herunterladen](../../releases/latest)** – `Peckverter-Setup-x.y.z.exe` ausführen.
 
 Windows SmartScreen kann beim ersten Start warnen, weil das Programm nicht kostenpflichtig signiert ist: „Weitere Informationen“ → „Trotzdem ausführen“.
 
