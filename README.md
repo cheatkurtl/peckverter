@@ -18,9 +18,11 @@ Windows SmartScreen kann beim ersten Start warnen, weil das Programm nicht koste
 - Qualität für Bilder, MP3, Video und PDF-Export einstellbar
 - Helles und dunkles Design passend zu Windows, Systemakzentfarbe
 
-| Dunkel | Einstellungen | Formate |
-|---|---|---|
-| ![](docs/konvertieren-dunkel.png) | ![](docs/einstellungen.png) | ![](docs/formate.png) |
+| Dunkel | Einstellungen | Formate | Info |
+|---|---|---|---|
+| ![](docs/konvertieren-dunkel.png) | ![](docs/einstellungen.png) | ![](docs/formate.png) | ![](docs/info.png) |
+
+> Früherer Name: **Konverto**. Ein Update über eine bestehende Konverto-Installation übernimmt die Einstellungen und entfernt das alte Rechtsklick-Menü.
 
 ## Selbst bauen
 
