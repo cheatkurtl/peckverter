@@ -19,6 +19,8 @@ Windows SmartScreen kann beim ersten Start warnen, weil das Programm nicht koste
 - Helles und dunkles Design passend zu Windows, Systemakzentfarbe
 - **Updates eingebaut:** Peckverter meldet neue Versionen und aktualisiert per Knopfdruck. Wer zwei Updates verpasst hat, bekommt das neueste automatisch. Das lässt sich in den Einstellungen ausschalten.
 
+![Update-Hinweis](docs/update.png)
+
 | Dunkel | Einstellungen | Formate | Info |
 |---|---|---|---|
 | ![](docs/konvertieren-dunkel.png) | ![](docs/einstellungen.png) | ![](docs/formate.png) | ![](docs/info.png) |
