@@ -44,7 +44,9 @@ def logo(size=S):
     return img
 
 
-big = logo()
+SRC = os.path.join(OUT, "logo-source.png")
+# Eigenes Logo (vom Autor geliefert) hat Vorrang vor dem generierten
+big = Image.open(SRC).convert("RGBA") if os.path.exists(SRC) else logo()
 big.resize((256, 256), Image.LANCZOS).save(os.path.join(OUT, "logo.png"))
 big.resize((256, 256), Image.LANCZOS).save(
     os.path.join(OUT, "peckverter.ico"), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])

@@ -5,7 +5,7 @@ import json
 import os
 
 APP_NAME = "Peckverter"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 DEFAULTS = {
     "output_mode": "same",      # same | custom
@@ -17,6 +17,7 @@ DEFAULTS = {
     "pdf_dpi": 200,
     "auto_close": True,
     "context_menu": True,
+    "auto_update": True,
 }
 
 

@@ -2,7 +2,7 @@
 ; Kompilieren:  ISCC.exe /DStage="<staging-ordner>" /DAssets="<assets-ordner>" /O"<ausgabe>" Peckverter.iss
 
 #define AppName "Peckverter"
-#define AppVersion "1.2.0"
+#define AppVersion "1.3.0"
 #ifndef Stage
   #define Stage "..\build\stage"
 #endif
@@ -72,6 +72,8 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\Peckverter.exe"; Tasks: deskt
 [Run]
 Filename: "{app}\Peckverter.exe"; Parameters: "--register"; StatusMsg: "Rechtsklick-Menü wird eingerichtet …"; Flags: runhidden waituntilterminated; Tasks: contextmenu
 Filename: "{app}\Peckverter.exe"; Description: "{cm:Launch}"; Flags: nowait postinstall skipifsilent
+; Nach einem automatischen Update aus Peckverter heraus (still) das Programm wieder öffnen
+Filename: "{app}\Peckverter.exe"; Flags: nowait; Check: IsAutoUpdate
 
 [UninstallRun]
 Filename: "{app}\Peckverter.exe"; Parameters: "--unregister"; Flags: runhidden waituntilterminated; RunOnceId: "UnregCtx"
@@ -82,6 +84,11 @@ Type: filesandordirs; Name: "{app}\_internal"
 Type: filesandordirs; Name: "{tmp}\PeckverterLOProfile"
 
 [Code]
+function IsAutoUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:autoupdate|0}') = '1');
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   rc: Integer;

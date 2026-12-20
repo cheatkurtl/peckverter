@@ -1,6 +1,6 @@
 # Peckverter
 
-**Offline-Datei-Konverter für Windows** – Bilder, Videos, Musik, Dokumente, PDFs, Office-Dateien, Tabellen, Daten, Archive, Schriften und Untertitel. Alles läuft lokal auf deinem PC: keine Cloud, kein Upload, keine Telemetrie.
+**Offline-Datei-Konverter für Windows** – Bilder, Videos, Musik, Dokumente, PDFs, Office-Dateien, Tabellen, Daten, Archive, Schriften und Untertitel. Alles läuft lokal auf deinem PC: keine Cloud, kein Upload, keine Telemetrie. Online geht nur die Update-Prüfung, die bei GitHub nach neuen Versionen fragt.
 
 ![Peckverter](docs/konvertieren-hell.png)
 
@@ -17,6 +17,7 @@ Windows SmartScreen kann beim ersten Start warnen, weil das Programm nicht koste
 - Über 150 Eingabeformate, u. a. HEIC → JPG, MOV → MP4, Video → MP3, Word/Excel/PowerPoint → PDF, PDF → Word, XLSX ↔ CSV, JSON ↔ YAML, ZIP ↔ 7z, TTF → WOFF2
 - Qualität für Bilder, MP3, Video und PDF-Export einstellbar
 - Helles und dunkles Design passend zu Windows, Systemakzentfarbe
+- **Updates eingebaut:** Peckverter meldet neue Versionen und aktualisiert per Knopfdruck. Wer zwei Updates verpasst hat, bekommt das neueste automatisch. Das lässt sich in den Einstellungen ausschalten.
 
 | Dunkel | Einstellungen | Formate | Info |
 |---|---|---|---|

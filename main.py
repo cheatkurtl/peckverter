@@ -35,6 +35,14 @@ def main(argv: list[str]) -> int:
         shellmenu.unregister()
         return 0
 
+    if "--check-update" in args:
+        from peckverter import updater
+        info = updater.check()
+        print(f"Installiert: {info.current}  Neuere Versionen: {info.behind}  Automatisch: {info.automatic}")
+        for r in info.newer:
+            print(f"  {r.version}  {r.asset_name or '(kein Installer)'}")
+        return 0
+
     target = None
     if "--to" in args:
         i = args.index("--to")

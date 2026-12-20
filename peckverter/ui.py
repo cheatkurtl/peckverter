@@ -11,7 +11,10 @@ from tkinter import filedialog
 
 import customtkinter as ctk
 
-from . import engines, shellmenu
+import threading
+import webbrowser
+
+from . import engines, shellmenu, updater
 from . import formats as F
 from .config import APP_NAME, CONFIG, VERSION
 from .jobs import Job, Runner
@@ -75,7 +78,7 @@ GLYPH = {
     "formats": "\uE81E", "menu": "\uE8A7", "quality": "\uE9F9", "delete": "\uE74D",
     "image": "\uE8B9", "video": "\uE714", "audio": "\uE8D6", "doc": "\uEA37", "pdf": "\uE8A5",
     "office": "\uE7C3", "sheet": "\uE80A", "data": "\uE943", "archive": "\uE7B8", "font": "\uE8D2",
-    "sub": "\uE7F0",
+    "sub": "\uE7F0", "update": "\uE895", "info": "\uE946",
 }
 
 _FAM: dict[str, str] = {}
@@ -414,8 +417,10 @@ class MainWindow(BaseWindow):
         self.content.grid(row=0, column=1, sticky="nsew", padx=(0, 0), pady=(0, 0))
         # rechte/untere Rundung abschneiden: Inhalt reicht über den Fensterrand
         self.content.grid_configure(padx=(0, 0))
-        self.content.grid_rowconfigure(0, weight=1)
+        self.content.grid_rowconfigure(1, weight=1)
         self.content.grid_columnconfigure(0, weight=1)
+        self.upd_state: dict = {}
+        self.upd_info: updater.UpdateInfo | None = None
         self.pages = {
             "convert": self._build_convert(),
             "formats": self._build_formats(),
@@ -426,6 +431,165 @@ class MainWindow(BaseWindow):
         self.add_files(files or [])
         self.bind_all("<Control-o>", lambda e: self.pick_files())
         self.after(150, self._tick)
+        if CONFIG.get("auto_update", True) and not os.environ.get("PECKVERTER_NO_UPDATE"):
+            self.after(1500, lambda: self.check_updates(manual=False))
+
+    # ---------------- Updates
+    def check_updates(self, manual=True):
+        if self.upd_state.get("phase") in ("check", "download", "install"):
+            return
+        self.upd_state = {"phase": "check", "manual": manual}
+        if manual:
+            self._about_status("Suche nach Updates …")
+
+        def work():
+            try:
+                self.upd_state["info"] = updater.check()
+                self.upd_state["phase"] = "checked"
+            except Exception as e:  # noqa: BLE001
+                self.upd_state["error"] = str(e)
+                self.upd_state["phase"] = "failed"
+
+        threading.Thread(target=work, daemon=True).start()
+        self.after(200, self._upd_poll)
+
+    def _about_status(self, text, color=TEXT2):
+        if hasattr(self, "upd_label"):
+            self.upd_label.configure(text=text, text_color=color)
+
+    def _upd_poll(self):
+        st = self.upd_state
+        ph = st.get("phase")
+        if ph == "check":
+            self.after(200, self._upd_poll)
+            return
+        if ph == "failed":
+            if st.get("manual"):
+                self._about_status("Keine Verbindung zu GitHub. Bitte später erneut versuchen.", DANGER)
+            return
+        if ph == "checked":
+            info: updater.UpdateInfo = st["info"]
+            self.upd_info = info
+            if not info.newer:
+                self._about_status(f"Du hast die neueste Version ({VERSION}).", OK)
+                return
+            n = info.behind
+            self._about_status(f"Neue Version {info.latest.version} verfügbar"
+                               + (f" ({n} Updates verpasst)." if n > 1 else "."), ACCENT)
+            st["phase"] = "offered"
+            self._show_banner(info)
+            if info.automatic:
+                self.start_update()
+            return
+        if ph == "download":
+            done, total = st.get("done", 0), st.get("total", 0)
+            if total:
+                self.ban_bar.set(done / total)
+                self.ban_text.configure(text=f"Update wird geladen … {done / 1048576:.0f} von {total / 1048576:.0f} MB")
+            self.after(150, self._upd_poll)
+            return
+        if ph == "downloaded":
+            if self._busy():
+                self.ban_text.configure(text="Update ist bereit. Es wird installiert, sobald die laufenden "
+                                             "Konvertierungen fertig sind.")
+                self.after(1000, self._upd_poll)
+                return
+            st["phase"] = "install"
+            self.ban_bar.set(1)
+            self.ban_text.configure(text="Update wird installiert. Peckverter startet danach automatisch neu …")
+            self.update_idletasks()
+            try:
+                quit_now = updater.run_installer(st["path"])
+            except OSError as e:
+                st["phase"] = "offered"
+                self.ban_text.configure(text=f"Installer konnte nicht gestartet werden: {e}")
+                self._ban_buttons(retry=True)
+                return
+            if quit_now:
+                self.after(600, self.destroy)
+            else:  # Testmodus
+                self.ban_text.configure(text=f"Testmodus: Installer liegt bereit unter {st['path']}")
+            return
+        if ph == "dlfailed":
+            self.ban_text.configure(text="Download fehlgeschlagen. Bitte Internetverbindung prüfen.")
+            self.ban_bar.grid_remove()
+            self._ban_buttons(retry=True)
+
+    def _busy(self):
+        return any(r.job and r.job.state in ("wait", "run") for r in self.rows)
+
+    def _show_banner(self, info: updater.UpdateInfo):
+        if getattr(self, "banner", None):
+            self.banner.destroy()
+        rel = info.latest
+        b = ctk.CTkFrame(self.content, fg_color=(_mix(_AL, "#ffffff", .88), _mix(_AD, "#272727", .82)),
+                         corner_radius=6, border_width=1, border_color=(_mix(_AL, "#ffffff", .6), _mix(_AD, "#272727", .5)))
+        b.grid(row=0, column=0, sticky="ew", padx=40, pady=(20, 0))
+        b.grid_columnconfigure(1, weight=1)
+        icon(b, GLYPH["update"], 18, ACCENT, 28).grid(row=0, column=0, rowspan=3, padx=(16, 12), pady=14, sticky="n")
+        title = (f"Peckverter wird auf Version {rel.version} aktualisiert" if info.automatic
+                 else f"Neue Version verfügbar: Peckverter {rel.version}")
+        ctk.CTkLabel(b, text=title, font=f(14, "bold"), text_color=TEXT, anchor="w").grid(
+            row=0, column=1, sticky="w", pady=(12, 0))
+        if info.automatic:
+            txt = (f"Du hast {info.behind} Updates verpasst, deshalb wird automatisch aktualisiert. "
+                   "Deine Einstellungen bleiben erhalten.")
+        else:
+            txt = f"Du hast Version {info.current}. Das Update ist freiwillig und dauert etwa eine Minute."
+        self.ban_text = ctk.CTkLabel(b, text=txt, font=f(12), text_color=TEXT2, anchor="w", justify="left")
+        self.ban_text.grid(row=1, column=1, sticky="w", pady=(2, 12))
+        self.ban_bar = ctk.CTkProgressBar(b, height=4, corner_radius=2, progress_color=ACCENT, fg_color=TRACK)
+        self.ban_bar.set(0)
+        self.ban_btns = ctk.CTkFrame(b, fg_color="transparent", width=1, height=1)
+        self.ban_btns.grid(row=0, column=2, rowspan=2, padx=16)
+        self.banner = b
+        if not info.automatic:
+            self._ban_buttons()
+
+    def _ban_buttons(self, retry=False):
+        for w in self.ban_btns.winfo_children():
+            w.destroy()
+        rel = self.upd_info.latest
+        button(self.ban_btns, "Was ist neu?", lambda: webbrowser.open(rel.page), kind="subtle").pack(side="left", padx=2)
+        if rel.asset_url:
+            button(self.ban_btns, "Erneut versuchen" if retry else "Jetzt aktualisieren", self.start_update,
+                   kind="accent").pack(side="left", padx=2)
+        if not self.upd_info.automatic:
+            button(self.ban_btns, "", self._hide_banner, kind="subtle", glyph=GLYPH["close"]).pack(side="left", padx=2)
+
+    def _hide_banner(self):
+        if getattr(self, "banner", None):
+            self.banner.destroy()
+            self.banner = None
+
+    def start_update(self):
+        info = self.upd_info
+        if not info or not info.latest or not info.latest.asset_url:
+            return
+        if self.upd_state.get("phase") in ("download", "downloaded", "install"):
+            return
+        if not getattr(self, "banner", None):
+            self._show_banner(info)
+        for w in self.ban_btns.winfo_children():
+            w.destroy()
+        self.ban_bar.grid(row=2, column=1, sticky="ew", pady=(0, 14))
+        self.ban_bar.set(0)
+        self.ban_text.configure(text="Update wird geladen …")
+        st = self.upd_state = {"phase": "download"}
+
+        def prog(done, total):
+            st["done"], st["total"] = done, total
+
+        def work():
+            try:
+                st["path"] = updater.download(info.latest, prog)
+                st["phase"] = "downloaded"
+            except Exception as e:  # noqa: BLE001
+                st["error"] = str(e)
+                st["phase"] = "dlfailed"
+
+        threading.Thread(target=work, daemon=True).start()
+        self.after(150, self._upd_poll)
 
     # ---------------- Seitenleiste
     def _build_sidebar(self):
@@ -449,7 +613,7 @@ class MainWindow(BaseWindow):
         for k, p in self.pages.items():
             p.grid_forget()
             self.nav[k].select(k == key)
-        self.pages[key].grid(row=0, column=0, sticky="nsew", padx=1, pady=1)
+        self.pages[key].grid(row=1, column=0, sticky="nsew", padx=1, pady=1)
 
     def _page(self, title, desc=None, scroll=True):
         page = ctk.CTkFrame(self.content, fg_color="transparent", corner_radius=0)
@@ -682,6 +846,12 @@ class MainWindow(BaseWindow):
         sw2 = switch(c, CONFIG["auto_close"], lambda: self._set("auto_close", bool(sw2.get())))
         sw2.grid(row=0, column=2, rowspan=2, padx=20)
 
+        c = setting_row(body, GLYPH["update"], "Automatisch nach Updates suchen",
+                        "Beim Start nachsehen, ob es eine neue Version gibt. Bei 2 verpassten Updates "
+                        "wird automatisch aktualisiert.")
+        sw3 = switch(c, CONFIG.get("auto_update", True), lambda: self._set("auto_update", bool(sw3.get())))
+        sw3.grid(row=0, column=2, rowspan=2, padx=20)
+
         section(body, "Qualität")
         c = setting_row(body, GLYPH["image"], "Bildqualität", "Für JPG, WEBP und AVIF")
         qwrap = ctk.CTkFrame(c, fg_color="transparent")
@@ -760,9 +930,16 @@ class MainWindow(BaseWindow):
         ctk.CTkLabel(c, text=f"Version {VERSION} · Offline-Datei-Konverter für Windows", font=f(12),
                      text_color=TEXT2, anchor="w").grid(row=1, column=1, sticky="nw", pady=(0, 18))
 
+        section(body, "Updates")
+        c = setting_row(body, GLYPH["update"], "Peckverter aktuell halten", " ")
+        self.upd_label = c.grid_slaves(row=1, column=1)[0]
+        self.upd_label.configure(text="Neue Versionen kommen von github.com/cheatkurtl/peckverter.")
+        button(c, "Nach Updates suchen", lambda: self.check_updates(manual=True)).grid(
+            row=0, column=2, rowspan=2, padx=20)
+
         section(body, "Datenschutz")
-        setting_row(body, GLYPH["shield"], "100 % offline",
-                    "Keine Cloud, kein Upload, keine Telemetrie. Deine Dateien verlassen nie diesen PC.")
+        setting_row(body, GLYPH["shield"], "Konvertiert 100 % offline",
+                    "Deine Dateien verlassen nie diesen PC. Online geht nur die Update-Prüfung.")
         section(body, "Enthaltene Programme und Lizenzen")
         for name, lic in (("FFmpeg", "GPL"), ("Pandoc", "GPL"), ("LibreOffice", "MPL 2.0"), ("PyMuPDF", "AGPL"),
                           ("Pillow", "HPND"), ("fontTools", "MIT"), ("py7zr", "LGPL"), ("customtkinter", "MIT")):
